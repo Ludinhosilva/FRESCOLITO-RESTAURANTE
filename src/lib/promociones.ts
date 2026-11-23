@@ -1,5 +1,7 @@
 import { supabase } from './supabaseClient'
 
+export const PROMO_PENDIENTE_KEY = 'frescolito_promo_pendiente'
+
 export type Promocion = {
   id: number
   titulo: string
@@ -11,6 +13,7 @@ export type Promocion = {
   enlace?: string | null
   cta_label?: string | null
   fecha_fin?: string | null
+  plato_id?: number | null
   activo: boolean
   orden: number
 }

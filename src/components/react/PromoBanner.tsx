@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, X } from 'lucide-react'
 import QueryProvider from './ui/QueryProvider.tsx'
-import { listarPromociones, type Promocion } from '../../lib/promociones.ts'
+import { listarPromociones, type Promocion, PROMO_PENDIENTE_KEY } from '../../lib/promociones.ts'
 
 const SESSION_KEY = 'frescolito_promo_banner_closed'
 const POPUP_KEY = 'frescolito_promo_popup_closed'
@@ -99,6 +99,20 @@ function PromoModal({
   const externo = /^https?:\/\//.test(enlace)
   const tituloId = `promo-modal-title-${promo.id}`
   const anuncio = variant === 'anuncio'
+  const vinculado = !!promo.plato_id
+
+  const agregarAlCarrito = () => {
+    if (!promo.plato_id) return
+    try {
+      sessionStorage.setItem(PROMO_PENDIENTE_KEY, String(promo.plato_id))
+    } catch {
+      /* noop */
+    }
+    window.dispatchEvent(
+      new CustomEvent('promo-agregar', { detail: { platoId: promo.plato_id } })
+    )
+    onClose()
+  }
 
   return (
     <dialog
@@ -129,14 +143,20 @@ function PromoModal({
         {anuncio ? (
           <div className="promo-modal-body promo-popup-body">
             <h2 id={tituloId} className="sr-only">{promo.titulo}</h2>
-            <a
-              className="promo-popup-cta"
-              href={enlace}
-              {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              onClick={onClose}
-            >
-              {promo.cta_label || '¡Lo quiero!'} <ArrowRight size={17} />
-            </a>
+            {vinculado ? (
+              <button type="button" className="promo-popup-cta" onClick={agregarAlCarrito}>
+                ¡Lo quiero! <ArrowRight size={17} />
+              </button>
+            ) : (
+              <a
+                className="promo-popup-cta"
+                href={enlace}
+                {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                onClick={onClose}
+              >
+                {promo.cta_label || '¡Lo quiero!'} <ArrowRight size={17} />
+              </a>
+            )}
           </div>
         ) : (
           <div className="promo-modal-body">
@@ -159,14 +179,20 @@ function PromoModal({
               <li>{promo.fecha_fin ? 'Promoción por tiempo limitado' : 'Consulta disponibilidad al pedir'}</li>
             </ul>
             <div className="promo-modal-actions">
-              <a
-                className="btn btn-primary"
-                href={enlace}
-                {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                onClick={onClose}
-              >
-                {promo.cta_label || 'Ver menú'} <ArrowRight size={16} />
-              </a>
+              {vinculado ? (
+                <button type="button" className="btn btn-primary" onClick={agregarAlCarrito}>
+                  ¡Lo quiero! <ArrowRight size={16} />
+                </button>
+              ) : (
+                <a
+                  className="btn btn-primary"
+                  href={enlace}
+                  {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  onClick={onClose}
+                >
+                  {promo.cta_label || 'Ver menú'} <ArrowRight size={16} />
+                </a>
+              )}
               <button type="button" className="btn btn-outline" onClick={onClose}>Cerrar</button>
             </div>
           </div>

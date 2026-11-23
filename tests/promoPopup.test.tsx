@@ -70,6 +70,26 @@ describe('popup automático de promociones', () => {
     expect(HTMLDialogElement.prototype.close).toHaveBeenCalledTimes(1)
   })
 
+  it('agrega el plato al carrito cuando la promo está vinculada', () => {
+    const vinculada = { ...promo, plato_id: 42 }
+    const listener = vi.fn()
+    window.addEventListener('promo-agregar', listener)
+
+    render(<PromoBanner inicial={[vinculada]} />)
+    act(() => vi.advanceTimersByTime(1200))
+
+    expect(screen.queryByRole('link', { name: /lo quiero/i })).not.toBeInTheDocument()
+    act(() => {
+      screen.getByRole('button', { name: /lo quiero/i }).click()
+    })
+
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({ platoId: 42 })
+    expect(HTMLDialogElement.prototype.close).toHaveBeenCalledTimes(1)
+
+    window.removeEventListener('promo-agregar', listener)
+  })
+
   it('muestra solo la promoción destacada en el inicio', () => {
     const destacada = {
       ...promo,

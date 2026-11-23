@@ -577,6 +577,7 @@
   font-size: 1rem;
   font-weight: 800;
   text-decoration: none;
+  cursor: pointer;
   box-shadow: 0 10px 30px rgba(253, 185, 19, 0.42);
   pointer-events: auto;
   transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;

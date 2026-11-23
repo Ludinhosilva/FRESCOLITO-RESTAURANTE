@@ -9,6 +9,7 @@ import {
   siguienteOrdenPromocion,
 } from '../../../lib/promociones.ts'
 import { subirImagenGaleria } from '../../../lib/galeria.ts'
+import { listarPlatos } from '../../../lib/pedidos.ts'
 import { useToast } from '../ui/Toast.tsx'
 import ConfirmDialog from '../ConfirmDialog.tsx'
 
@@ -22,6 +23,7 @@ const VACIO = {
   enlace: '',
   cta_label: '',
   fecha_fin: '',
+  plato_id: '',
 }
 
 function isoALocal(iso: string | null | undefined) {
@@ -46,6 +48,11 @@ export default function AdminPromociones() {
     queryFn: listarPromocionesAdmin,
   })
 
+  const { data: platos = [] } = useQuery({
+    queryKey: ['promos-platos'],
+    queryFn: listarPlatos,
+  })
+
   const destacada = promos.find((p) => p.activo)
   const invalidar = () => queryClient.invalidateQueries({ queryKey: ['promociones-admin'] })
 
@@ -63,6 +70,7 @@ export default function AdminPromociones() {
       enlace: p.enlace || '',
       cta_label: p.cta_label || '',
       fecha_fin: isoALocal(p.fecha_fin),
+      plato_id: p.plato_id ? String(p.plato_id) : '',
     })
   }
 
@@ -103,6 +111,7 @@ export default function AdminPromociones() {
       enlace: form.enlace.trim() || null,
       cta_label: form.cta_label.trim() || null,
       fecha_fin: form.fecha_fin ? new Date(form.fecha_fin).toISOString() : null,
+      plato_id: form.plato_id ? Number(form.plato_id) : null,
     }
     try {
       if (editId) {
@@ -190,6 +199,21 @@ export default function AdminPromociones() {
             <label htmlFor="promo-regular">Precio regular</label>
             <input id="promo-regular" value={form.precio_regular} onChange={(e) => set('precio_regular', e.target.value)} placeholder="Ej: S/ 25" />
           </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor="promo-plato">Plato para el carrito</label>
+          <select id="promo-plato" value={form.plato_id} onChange={(e) => set('plato_id', e.target.value)}>
+            <option value="">Sin plato vinculado (usa el enlace)</option>
+            {platos.map((p: any) => (
+              <option key={p.id} value={p.id}>
+                {p.nombre} — S/ {Number(p.precio).toFixed(2)}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs muted" style={{ marginTop: 6 }}>
+            Si eliges un plato, el botón «¡Lo quiero!» lo agrega al carrito y abre el pedido.
+          </p>
         </div>
 
         <div className="grid-2">

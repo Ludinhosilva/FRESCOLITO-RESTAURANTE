@@ -265,7 +265,12 @@ const marquee = ['SABORES DE LA AMAZONÍA', 'Frescura de la selva en tu mesa']
     padding: 1.1rem 0; border-top: 3px solid var(--color-primary);
     border-bottom: 3px solid var(--color-primary);
   }
-  .nst-marquee-track { display: flex; width: max-content; animation: nst-marquee 28s linear infinite; }
+  .nst-marquee-track {
+    display: flex; width: max-content; transform: translateX(0);
+    animation: nst-marquee 36s linear infinite; will-change: transform;
+  }
+  .nst-marquee:hover .nst-marquee-track,
+  .nst-marquee:focus-within .nst-marquee-track { animation-play-state: paused; }
   .nst-marquee-group { display: flex; align-items: center; }
   .nst-marquee-item { display: inline-flex; align-items: center; }
   .nst-marquee-text {
@@ -283,6 +288,23 @@ const marquee = ['SABORES DE LA AMAZONÍA', 'Frescura de la selva en tu mesa']
   }
   @media (prefers-reduced-motion: reduce) {
     .nst-marquee-track { animation: none; }
+  }
+  @media (max-width: 720px) {
+    .nst-marquee { padding: 0.9rem 0; }
+    .nst-marquee-track {
+      width: 100%; transform: none; animation: none;
+      justify-content: center; flex-wrap: wrap;
+    }
+    .nst-marquee-group {
+      justify-content: center; flex-wrap: wrap;
+      gap: 0.15rem 0.75rem; padding: 0 1rem;
+    }
+    .nst-marquee-group + .nst-marquee-group { display: none; }
+    .nst-marquee-text {
+      white-space: normal; text-align: center;
+      font-size: 0.98rem; line-height: 1.45; padding: 0;
+    }
+    .nst-marquee-dot { display: none; }
   }
 
   /* ===== 5. Historia: línea de tiempo editorial ===== */

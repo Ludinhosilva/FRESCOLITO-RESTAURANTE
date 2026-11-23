@@ -14,6 +14,7 @@ import {
 } from '../../lib/pedidosCliente.ts'
 import { estaAbierto, horarioConDias, etiquetaDias, formatearHoras, proximaApertura } from '../../lib/horario.ts'
 import { ESTADOS_PEDIDO, PAGO_LABEL } from '../../lib/dominio.ts'
+import { PROMO_PENDIENTE_KEY } from '../../lib/promociones.ts'
 import { Plus, Minus, Utensils, ArrowRight, ArrowLeft, Download, Clock } from 'lucide-react'
 
 function Contenido() {
@@ -33,6 +34,7 @@ function Contenido() {
 
   const bodyRef = useRef(null)
   const sectionRefs = useRef({})
+  const pendingPromoRef = useRef<number | null>(null)
 
   const { data: platos = [], isLoading } = useQuery({ queryKey: ['platos-publico'], queryFn: listarPlatosPublico })
   const { data: config } = useQuery({ queryKey: ['config-publica'], queryFn: obtenerConfig })
@@ -70,6 +72,59 @@ function Contenido() {
     observer.observe(franja)
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    let timer: number | undefined
+    try {
+      const raw = sessionStorage.getItem(PROMO_PENDIENTE_KEY)
+      if (raw) {
+        sessionStorage.removeItem(PROMO_PENDIENTE_KEY)
+        const platoId = Number(raw)
+        if (platoId) {
+          timer = window.setTimeout(() => {
+            pendingPromoRef.current = platoId
+            setVisible(true)
+            setPaso('menu')
+          }, 0)
+        }
+      }
+    } catch {
+      /* noop */
+    }
+    return () => {
+      if (timer) window.clearTimeout(timer)
+    }
+  }, [])
+
+  useEffect(() => {
+    const onPromo = (e: Event) => {
+      const platoId = Number((e as CustomEvent<{ platoId?: number }>).detail?.platoId)
+      if (!platoId) return
+      try {
+        sessionStorage.removeItem(PROMO_PENDIENTE_KEY)
+      } catch {
+        /* noop */
+      }
+      pendingPromoRef.current = platoId
+      setVisible(true)
+      setPaso('menu')
+      const plato = platos.find((p) => p.id === platoId)
+      if (plato && plato.stock_disponible && plato.stock > 0) {
+        agregar(plato)
+        pendingPromoRef.current = null
+      }
+    }
+    window.addEventListener('promo-agregar', onPromo)
+    return () => window.removeEventListener('promo-agregar', onPromo)
+  }, [platos, agregar])
+
+  useEffect(() => {
+    const platoId = pendingPromoRef.current
+    if (!platoId || platos.length === 0) return
+    const plato = platos.find((p) => p.id === platoId)
+    pendingPromoRef.current = null
+    if (plato && plato.stock_disponible && plato.stock > 0) agregar(plato)
+  }, [platos, agregar])
 
   const porCategoria = useMemo(() => {
     const map: Record<string, any[]> = {}
