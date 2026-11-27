@@ -15,6 +15,7 @@ import {
 import { estaAbierto, horarioConDias, etiquetaDias, formatearHoras, proximaApertura } from '../../lib/horario.ts'
 import { ESTADOS_PEDIDO, PAGO_LABEL } from '../../lib/dominio.ts'
 import { PROMO_PENDIENTE_KEY } from '../../lib/promociones.ts'
+import PagoLogo from './bits/PagoLogo.tsx'
 import { Plus, Minus, Utensils, ArrowRight, ArrowLeft, Download, Clock } from 'lucide-react'
 
 function Contenido() {
@@ -408,9 +409,15 @@ function Contenido() {
             <>
               {error && <div className="cli-warn">⚠️ {error}</div>}
               <div className="cli-pago-opts">
-                <button className={'cli-pago-opt' + (metodo === 'yape' ? ' sel' : '')} onClick={() => setMetodo('yape')}>Yape</button>
-                <button className={'cli-pago-opt' + (metodo === 'plin' ? ' sel' : '')} onClick={() => setMetodo('plin')}>Plin</button>
-                <button className={'cli-pago-opt' + (metodo === 'efectivo' ? ' sel' : '')} onClick={() => setMetodo('efectivo')}>Efectivo</button>
+                <button className={'cli-pago-opt' + (metodo === 'yape' ? ' sel' : '')} onClick={() => setMetodo('yape')}>
+                  <PagoLogo metodo="yape" size={20} /> Yape
+                </button>
+                <button className={'cli-pago-opt' + (metodo === 'plin' ? ' sel' : '')} onClick={() => setMetodo('plin')}>
+                  <PagoLogo metodo="plin" size={20} /> Plin
+                </button>
+                <button className={'cli-pago-opt' + (metodo === 'efectivo' ? ' sel' : '')} onClick={() => setMetodo('efectivo')}>
+                  <PagoLogo metodo="efectivo" size={20} /> Efectivo
+                </button>
               </div>
               {(metodo === 'yape' || metodo === 'plin') && (
                 <div className="cli-qr">

@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { Banknote, Wallet, TrendingUp, Receipt, Smartphone, Download, Clock } from 'lucide-react'
+import { Banknote, Wallet, TrendingUp, Receipt, Clock, Download } from 'lucide-react'
 import { ventasDelDia, listarPedidosDiaAdmin } from '../../../lib/pedidos.ts'
 import { CANAL_LABEL, PAGO_LABEL, PAGO_CLASS } from '../../../lib/dominio.ts'
+import PagoLogo from '../bits/PagoLogo.tsx'
 import { descargarCSV } from './utils.ts'
 
 export default function AdminResumen({ fecha, setFecha }) {
@@ -68,12 +69,26 @@ export default function AdminResumen({ fecha, setFecha }) {
 
               <div className="card">
                 <div className="card-title">Caja (cobrado) por método</div>
-                <div className="total-row"><span>💵 Efectivo</span><span>S/ {Number(pm.efectivo ?? 0).toFixed(2)}</span></div>
-                <div className="total-row"><span>📱 Yape</span><span>S/ {Number(pm.yape ?? 0).toFixed(2)}</span></div>
-                <div className="total-row"><span>📱 Plin</span><span>S/ {Number(pm.plin ?? 0).toFixed(2)}</span></div>
+                <div className="total-row">
+                  <span className="total-row-item"><PagoLogo metodo="efectivo" /> Efectivo</span>
+                  <span>S/ {Number(pm.efectivo ?? 0).toFixed(2)}</span>
+                </div>
+                <div className="total-row">
+                  <span className="total-row-item"><PagoLogo metodo="yape" /> Yape</span>
+                  <span>S/ {Number(pm.yape ?? 0).toFixed(2)}</span>
+                </div>
+                <div className="total-row">
+                  <span className="total-row-item"><PagoLogo metodo="plin" /> Plin</span>
+                  <span>S/ {Number(pm.plin ?? 0).toFixed(2)}</span>
+                </div>
                 <div className="total-row final"><span>Cobrado</span><span>S/ {Number(ventas?.cobrado ?? 0).toFixed(2)}</span></div>
                 <div className="total-row" style={{ color: 'var(--warning)' }}>
-                  <span><Smartphone /> Yape + Plin</span><span>S/ {Number(totalDigital).toFixed(2)}</span>
+                  <span className="total-row-item">
+                    <PagoLogo metodo="yape" size={18} />
+                    <PagoLogo metodo="plin" size={18} />
+                    Yape + Plin
+                  </span>
+                  <span>S/ {Number(totalDigital).toFixed(2)}</span>
                 </div>
               </div>
             </div>
@@ -89,6 +104,7 @@ export default function AdminResumen({ fecha, setFecha }) {
                       <span className="resumen-lista-name">
                         {p.cliente_nombre || 'Mostrador'} · {CANAL_LABEL[p.canal] || p.canal}
                       </span>
+                      <PagoLogo metodo={p.metodo_pago} size={18} />
                       <span className={'pago-chip ' + (PAGO_CLASS[p.estado_pago] || '')}>
                         {PAGO_LABEL[p.estado_pago] || p.estado}
                       </span>

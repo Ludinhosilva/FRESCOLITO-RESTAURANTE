@@ -435,6 +435,8 @@
 
 /* ===== Totales ===== */
 .panel-root .total-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+.panel-root .total-row-item { display: inline-flex; align-items: center; gap: 8px; }
+.panel-root .total-row-item svg { flex-shrink: 0; }
 .panel-root .total-row.final {
   font-family: var(--font-body); font-size: 18px; font-weight: 800;
   border-top: 1px solid var(--border); margin-top: 6px; padding-top: 10px; color: var(--ink-900);
@@ -769,6 +771,7 @@
 .panel-root .cli-canal-opt.sel { border-color: var(--brand); background: var(--brand-soft); }
 .panel-root .cli-pago-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .panel-root .cli-pago-opt { padding: 14px 6px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); font-weight: 800; cursor: pointer; transition: all 0.15s ease; }
+.panel-root .cli-pago-opt { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; }
 .panel-root .cli-pago-opt.sel { border-color: var(--brand); background: var(--brand-soft); }
 .panel-root .cli-qr { margin-top: 16px; text-align: center; }
 .panel-root .cli-qr-img { width: 210px; height: 210px; object-fit: contain; border: 1px solid var(--border); border-radius: var(--r-md); }
