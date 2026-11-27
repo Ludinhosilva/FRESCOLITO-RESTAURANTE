@@ -48,16 +48,16 @@ const links = [
   .navbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-navbar, 100);
     background: transparent;
-    transition: background 0.35s ease;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
   }
   .navbar.scrolled {
-    background: rgba(255, 255, 255, 0.72);
-    -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 160%));
-    backdrop-filter: blur(var(--glass-blur, 16px)) saturate(var(--glass-saturate, 160%));
-    box-shadow: 0 1px 0 var(--glass-border-soft, rgba(255, 255, 255, 0.35));
+    background: rgba(255, 253, 248, 0.94);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+    box-shadow: 0 10px 30px rgba(62, 39, 35, 0.12);
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .navbar.scrolled { background: rgba(255, 255, 255, 0.97); }
+    .navbar.scrolled { background: #FFFDF8; }
   }
   .nav-container {
     display: flex; align-items: center; justify-content: center;
@@ -77,6 +77,7 @@ const links = [
     border-color: var(--color-primary);
     box-shadow: 0 0 12px rgba(253,185,19,0.3);
   }
+  .navbar.scrolled .nav-logo-img { border-color: rgba(62, 39, 35, 0.14); }
   .nav-links { display: flex; gap: 2.5rem; align-items: center; }
   .nav-link {
     font-family: var(--font-body); font-weight: 600; font-size: 0.9rem;
@@ -214,7 +215,10 @@ const links = [
       navbar.classList.add('scrolled')
       return
     }
-    if (window.scrollY > window.innerHeight * 0.7) {
+    // En el inicio la barra se vuelve solida en cuanto el hero deja de
+    // estar pegado al borde superior: asi los enlaces nunca se mezclan
+    // con el logo gigante ni con los botones del hero.
+    if (window.scrollY > 40) {
       navbar.classList.add('scrolled')
     } else {
       navbar.classList.remove('scrolled')
