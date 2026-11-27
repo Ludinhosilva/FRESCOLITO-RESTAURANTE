@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext.tsx'
 import ShinyText from './bits/ShinyText.tsx'
-import { BarChart3, ChefHat, Truck, Utensils, Boxes, LogOut } from 'lucide-react'
+import { BarChart3, ChefHat, Truck, Utensils, Boxes, LogOut, Menu, X } from 'lucide-react'
 
 const NAV = {
   admin: [
@@ -36,10 +36,11 @@ function esActivo(href) {
   return window.location.hash === ''
 }
 
-export default function AppShell({ children }) {
+export default function AppShell({ children, side = null }) {
   const { perfil, rol, cerrarSesion } = useAuth()
   const nav = NAV[rol] || []
   const [, setTick] = useState(0)
+  const [sideOpen, setSideOpen] = useState(false)
 
   useEffect(() => {
     const h = () => setTick((n) => n + 1)
@@ -53,12 +54,24 @@ export default function AppShell({ children }) {
   }
 
   return (
-    <div className="app-shell">
+    <div className={'app-shell' + (side ? ' app-shell--side' : '')}>
       <header className="topbar">
-        <a className="topbar-brand" href="/">
-          <img className="logo-dot" src="/imagenes/frescolito.jpeg" alt="Frescolito" />
-          <ShinyText className="topbar-title">Frescolito</ShinyText>
-        </a>
+        <div className="topbar-left">
+          {side && (
+            <button
+              type="button"
+              className="icon-btn sm topbar-menu"
+              onClick={() => setSideOpen(true)}
+              aria-label="Abrir menú de secciones"
+            >
+              <Menu />
+            </button>
+          )}
+          <a className="topbar-brand" href="/">
+            <img className="logo-dot" src="/imagenes/frescolito.jpeg" alt="Frescolito" />
+            <ShinyText className="topbar-title">Frescolito</ShinyText>
+          </a>
+        </div>
         <div className="topbar-right">
           <span className="badge-rol">{ROL_LABEL[rol] || rol}</span>
           <span className="topbar-user">{perfil?.nombre}</span>
@@ -87,7 +100,39 @@ export default function AppShell({ children }) {
         </nav>
       )}
 
-      <main className="app-main">{children}</main>
+      {side && (
+        <div
+          className={'app-side-backdrop' + (sideOpen ? ' open' : '')}
+          onClick={() => setSideOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <div className="app-body">
+        {side && (
+          <aside
+            className={'app-side' + (sideOpen ? ' open' : '')}
+            aria-label="Secciones del panel"
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest('button, a')) setSideOpen(false)
+            }}
+          >
+            <div className="app-side-head">
+              <span className="app-side-title">{ROL_LABEL[rol] || 'Panel'}</span>
+              <button
+                type="button"
+                className="icon-btn sm"
+                onClick={() => setSideOpen(false)}
+                aria-label="Cerrar menú"
+              >
+                <X />
+              </button>
+            </div>
+            {side}
+          </aside>
+        )}
+        <main className="app-main">{children}</main>
+      </div>
     </div>
   )
 }

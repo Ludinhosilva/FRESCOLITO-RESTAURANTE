@@ -54,6 +54,9 @@
 
   --touch: 48px;
 
+  /* Alto de la barra superior (para el menú lateral pegajoso) */
+  --app-topbar-h: 57px;
+
   --font-heading: 'Playfair Display', Georgia, serif;
   --font-script: 'Satisfy', 'Playfair Display', cursive;
   --font-body: 'Poppins', 'Work Sans', system-ui, sans-serif;
@@ -136,6 +139,124 @@
   .panel-root .tabbar-item { flex: 0 0 auto; flex-direction: row; gap: 8px; padding: 8px 14px; border-radius: var(--r-pill); font-size: 13px; }
   .panel-root .tabbar-item.active { background: var(--brand-soft); }
 }
+
+/* ===== Layout con menú lateral ===== */
+.panel-root .app-body { display: flex; align-items: flex-start; flex: 1; min-height: 0; }
+.panel-root .app-body .app-main { flex: 1; min-width: 0; }
+.panel-root .topbar-left { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.panel-root .topbar-menu { display: none; }
+@media (max-width: 899px) {
+  .panel-root .topbar-menu { display: inline-flex; }
+}
+.panel-root .app-side {
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 130;
+  width: min(86vw, 300px);
+  display: flex; flex-direction: column;
+  padding: 20px 14px 28px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: 0 24px 60px rgba(28, 25, 23, 0.22);
+  transform: translateX(-102%);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.panel-root .app-side.open { transform: none; }
+.panel-root .app-side-backdrop {
+  position: fixed; inset: 0; z-index: 120;
+  background: rgba(28, 25, 23, 0.45);
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+.panel-root .app-side-backdrop.open { opacity: 1; visibility: visible; }
+@media (min-width: 900px) {
+  .panel-root .app-shell--side .tabbar { display: none; }
+  .panel-root .app-side {
+    position: sticky; top: var(--app-topbar-h, 57px);
+    width: 272px; flex-shrink: 0;
+    height: calc(100dvh - var(--app-topbar-h, 57px));
+    transform: none; box-shadow: none; z-index: 1;
+    padding: 22px 16px 32px;
+    background: var(--surface);
+  }
+  .panel-root .app-side-backdrop { display: none; }
+  .panel-root .app-shell--side .app-main { max-width: 1180px; padding-left: var(--space-6); padding-right: var(--space-6); }
+}
+
+/* ===== Menú lateral ===== */
+.panel-root .app-side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.panel-root .app-side-title { font-family: var(--font-script); font-size: 1.35rem; color: var(--ink-900); }
+@media (min-width: 900px) {
+  .panel-root .app-side-head { display: none; }
+}
+.panel-root .side-nav { display: flex; flex-direction: column; gap: var(--space-5); }
+.panel-root .side-group { display: flex; flex-direction: column; gap: 2px; }
+.panel-root .side-group-label {
+  padding: 0 12px 8px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--ink-400);
+}
+.panel-root .side-item {
+  display: flex; align-items: center; gap: 11px;
+  width: 100%; padding: 10px 12px;
+  border: 0; border-radius: var(--r-md);
+  background: transparent; color: var(--ink-700);
+  font-family: var(--font-body); font-size: 14.5px; font-weight: 600;
+  text-align: left; text-decoration: none; cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.panel-root .side-item-icon { width: 19px; height: 19px; flex-shrink: 0; color: var(--ink-400); transition: color 0.16s ease; }
+.panel-root .side-item:hover { background: var(--surface-2); color: var(--ink-900); }
+.panel-root .side-item:hover .side-item-icon { color: var(--ink-700); }
+.panel-root .side-item.active {
+  background: var(--ink-900); color: #fff;
+  box-shadow: 0 8px 18px rgba(28, 25, 23, 0.16);
+}
+.panel-root .side-item.active .side-item-icon { color: var(--brand); }
+
+/* ===== Encabezado de sección ===== */
+.panel-root .admin-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: var(--space-4); flex-wrap: wrap;
+  margin-bottom: var(--space-5); padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.panel-root .admin-head-eyebrow {
+  display: block; margin-bottom: 6px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--brand-hover);
+}
+.panel-root .admin-head-title {
+  font-family: var(--font-heading); font-weight: 700;
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem); line-height: 1.15;
+  color: var(--ink-900);
+}
+.panel-root .admin-head-sub {
+  margin-top: 6px; max-width: 64ch;
+  font-size: 13.5px; line-height: 1.6; color: var(--ink-600);
+}
+
+/* ===== Rejilla de resumen ===== */
+.panel-root .admin-grid { display: grid; gap: var(--space-4); }
+@media (min-width: 980px) {
+  .panel-root .admin-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+}
+.panel-root .bar-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.panel-root .bar-label { flex: 1; min-width: 0; font-size: 13.5px; color: var(--ink-700); }
+.panel-root .bar-track { flex: 0 0 42%; height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.panel-root .bar-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), var(--brand-hover)); }
+.panel-root .bar-value { flex: 0 0 auto; min-width: 74px; text-align: right; font-size: 13px; font-weight: 700; color: var(--ink-900); }
+.panel-root .resumen-lista { display: flex; flex-direction: column; }
+.panel-root .resumen-lista-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.panel-root .resumen-lista-item:last-child { border-bottom: none; }
+.panel-root .resumen-lista-num { font-weight: 800; color: var(--ink-900); }
+.panel-root .resumen-lista-name { flex: 1; min-width: 0; color: var(--ink-600); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel-root .resumen-lista-total { font-weight: 700; color: var(--ink-900); }
+
 
 /* ===== Botones ===== */
 .panel-root .btn {
