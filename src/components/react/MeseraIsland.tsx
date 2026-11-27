@@ -12,6 +12,7 @@ import { Search, Minus, Plus, X, ShoppingBag, Armchair, Store, Package, Bell, Ar
 import { cobrarMesa, cancelarPedido, crearPedido, listarPedidosDelDia, listarPlatos } from '../../lib/pedidos.ts'
 import { listarMesas, moverItems, moverMesa, unirMesas, separarMesa } from '../../lib/mesas.ts'
 import MesasPlano from './MesasPlano.tsx'
+import PagoLogo from './bits/PagoLogo.tsx'
 import { useRealtime } from '../../hooks/useRealtime.ts'
 import { sonidoListo } from '../../lib/sonido.ts'
 import { METODOS_PAGO, METODO_LABEL, etiquetaMesas } from '../../lib/dominio.ts'
@@ -456,6 +457,7 @@ function MeseraContenido() {
               <div className="pago-grid">
                 {METODOS_PAGO.map((m) => (
                   <button key={m} className={'pago-option' + (metodo === m ? ' selected' : '')} onClick={() => setMetodo(m)}>
+                    <PagoLogo metodo={m} size={22} />
                     {METODO_LABEL[m]}
                   </button>
                 ))}

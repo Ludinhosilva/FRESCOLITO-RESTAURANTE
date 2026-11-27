@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { editarPedido } from '../../lib/pedidos.ts'
+import PagoLogo from './bits/PagoLogo.tsx'
 
 const METODOS = [
   { id: 'efectivo', label: 'Efectivo' },
@@ -131,7 +132,10 @@ export default function EditarPedido({ pedido, platos, onClose, onSaved }) {
             <label>Método de pago</label>
             <div className="pago-grid">
               {METODOS.map((m) => (
-                <button key={m.id} className={'pago-option' + (metodo === m.id ? ' selected' : '')} onClick={() => setMetodo(m.id)}>{m.label}</button>
+                <button key={m.id} className={'pago-option' + (metodo === m.id ? ' selected' : '')} onClick={() => setMetodo(m.id)}>
+                  <PagoLogo metodo={m.id} size={22} />
+                  {m.label}
+                </button>
               ))}
             </div>
           </div>

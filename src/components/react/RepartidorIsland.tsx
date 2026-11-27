@@ -14,6 +14,7 @@ import {
 import { useRealtime } from '../../hooks/useRealtime.ts'
 import { sonidoNuevoPedido } from '../../lib/sonido.ts'
 import { PAGO_LABEL, METODOS_PAGO, METODO_LABEL } from '../../lib/dominio.ts'
+import PagoLogo from './bits/PagoLogo.tsx'
 
 function useOnline() {
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine)
@@ -162,6 +163,7 @@ function RepartidorContenido() {
                 <div className="pago-grid">
                   {METODOS_PAGO.map((m) => (
                     <button key={m} className={'pago-option' + (metodo === m ? ' selected' : '')} onClick={() => setMetodo(m)}>
+                      <PagoLogo metodo={m} size={22} />
                       {METODO_LABEL[m]}
                     </button>
                   ))}
