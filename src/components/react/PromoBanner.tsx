@@ -1,8 +1,10 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, X } from 'lucide-react'
+import { ArrowRight, X, ShoppingBag, CalendarCheck } from 'lucide-react'
 import QueryProvider from './ui/QueryProvider.tsx'
 import { listarPromociones, type Promocion, PROMO_PENDIENTE_KEY } from '../../lib/promociones.ts'
+import { listarPlatosPublico } from '../../lib/pedidosCliente.ts'
+import { WHATSAPP_NUMBER } from '../../data/config.ts'
 
 const SESSION_KEY = 'frescolito_promo_banner_closed'
 const POPUP_KEY = 'frescolito_promo_popup_closed'
@@ -101,6 +103,17 @@ function PromoModal({
   const anuncio = variant === 'anuncio'
   const vinculado = !!promo.plato_id
 
+  const { data: platos = [] } = useQuery({
+    queryKey: ['platos-publico'],
+    queryFn: listarPlatosPublico,
+  })
+  const platoVinculado = vinculado ? platos.find((p) => p.id === promo.plato_id) : null
+
+  const mensajeReserva = encodeURIComponent(
+    `Hola Frescolito, quiero reservar una mesa${promo.titulo ? ` para la promoción ${promo.titulo}` : ''}. ¿Qué horarios tienen disponibles?`
+  )
+  const urlReserva = `https://wa.me/${WHATSAPP_NUMBER}?text=${mensajeReserva}`
+
   const agregarAlCarrito = () => {
     if (!promo.plato_id) return
     try {
@@ -154,19 +167,36 @@ function PromoModal({
                 {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 onClick={onClose}
               >
-                {promo.cta_label || '¡Lo quiero!'} <ArrowRight size={17} />
+                {promo.cta_label || 'Ver menú'} <ArrowRight size={17} />
               </a>
             )}
+            <a
+              className="promo-popup-alt"
+              href={urlReserva}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ¿Prefieres reservar mesa? Escríbenos por WhatsApp
+            </a>
           </div>
         ) : (
           <div className="promo-modal-body">
             <span className="promo-banner-label">Promoción especial</span>
             <h2 id={tituloId}>{promo.titulo}</h2>
             <span className="promo-modal-rule" aria-hidden="true" />
-            <p>
+            <p className="promo-modal-lead">
               {promo.descripcion ||
-                'Disfruta esta propuesta especial de Frescolito. Consulta disponibilidad al hacer tu pedido en el local o por delivery.'}
+                'Disfruta esta propuesta especial de Frescolito. Disponible en el local y por delivery.'}
             </p>
+            {platoVinculado && (
+              <div className="promo-modal-incluye">
+                <span className="promo-modal-incluye-label">Incluye</span>
+                <strong>{platoVinculado.nombre}</strong>
+                <span className="promo-modal-incluye-price">
+                  S/ {Number(platoVinculado.precio).toFixed(2)}
+                </span>
+              </div>
+            )}
             {(promo.precio_oferta || promo.precio_regular) && (
               <div className="promo-banner-prices">
                 {promo.precio_oferta && <strong className="promo-banner-price">{promo.precio_oferta}</strong>}
@@ -178,22 +208,50 @@ function PromoModal({
               <li>Disponible en local y delivery</li>
               <li>{promo.fecha_fin ? 'Promoción por tiempo limitado' : 'Consulta disponibilidad al pedir'}</li>
             </ul>
-            <div className="promo-modal-actions">
+
+            <div className="promo-modal-opciones">
+              <span className="promo-modal-opciones-label">¿Cómo lo quieres?</span>
               {vinculado ? (
-                <button type="button" className="btn btn-primary" onClick={agregarAlCarrito}>
-                  ¡Lo quiero! <ArrowRight size={16} />
+                <button type="button" className="promo-opcion promo-opcion--primary" onClick={agregarAlCarrito}>
+                  <span className="promo-opcion-icon"><ShoppingBag size={18} /></span>
+                  <span className="promo-opcion-text">
+                    <strong>¡Lo quiero! Añadir al carrito</strong>
+                    <small>
+                      {platoVinculado
+                        ? `Dejamos ${platoVinculado.nombre} en tu carrito y completas el pedido`
+                        : 'Lo dejamos en tu carrito y completas el pedido'}
+                    </small>
+                  </span>
+                  <ArrowRight size={18} className="promo-opcion-arrow" />
                 </button>
               ) : (
                 <a
-                  className="btn btn-primary"
+                  className="promo-opcion promo-opcion--primary"
                   href={enlace}
                   {...(externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   onClick={onClose}
                 >
-                  {promo.cta_label || 'Ver menú'} <ArrowRight size={16} />
+                  <span className="promo-opcion-icon"><ShoppingBag size={18} /></span>
+                  <span className="promo-opcion-text">
+                    <strong>Ver el menú y pedir</strong>
+                    <small>Elige tus platos y arma tu pedido en línea</small>
+                  </span>
+                  <ArrowRight size={18} className="promo-opcion-arrow" />
                 </a>
               )}
-              <button type="button" className="btn btn-outline" onClick={onClose}>Cerrar</button>
+              <a
+                className="promo-opcion"
+                href={urlReserva}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="promo-opcion-icon"><CalendarCheck size={18} /></span>
+                <span className="promo-opcion-text">
+                  <strong>Reservar mesa</strong>
+                  <small>Te confirmamos la mesa por WhatsApp</small>
+                </span>
+                <ArrowRight size={18} className="promo-opcion-arrow" />
+              </a>
             </div>
           </div>
         )}

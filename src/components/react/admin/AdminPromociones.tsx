@@ -271,6 +271,7 @@ export default function AdminPromociones() {
               {destacada?.id === p.id && <span className="gal-admin-inicio">En inicio</span>}
               <span className="gal-admin-cat">{p.badge || p.titulo}</span>
               {p.fecha_fin && <span className="text-xs muted">vence {new Date(p.fecha_fin).toLocaleDateString()}</span>}
+              {p.plato_id && <span className="text-xs muted">Se agrega al carrito</span>}
               <div className="gal-admin-actions">
                 <button className="icon-btn sm" aria-label="Subir" disabled={i === 0} onClick={() => mover(p, 'up')}><ArrowUp /></button>
                 <button className="icon-btn sm" aria-label="Bajar" disabled={i === promos.length - 1} onClick={() => mover(p, 'down')}><ArrowDown /></button>
